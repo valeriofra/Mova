@@ -14,6 +14,13 @@ on:
   push:
     branches: ["**"]
     tags: ["v*"]
+    # Mudanças só do computador, da documentação ou de diagnósticos não geram APK novo.
+    paths-ignore:
+      - "desktop/**"
+      - "docs/**"
+      - "tools/diag/**"
+      - ".github/workflows/desktop.yml"
+      - ".github/workflows/diagnostico.yml"
   pull_request:
   workflow_dispatch:
 
