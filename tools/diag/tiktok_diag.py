@@ -54,9 +54,6 @@ def main():
     ytdlp = sys.argv[1:]
     code, out, err = run(ytdlp + ["--version"])
     print(f"yt-dlp {out.strip() or err.strip()}")
-    code, out, err = run(ytdlp + ["--list-impersonate-targets"])
-    available = [l for l in out.splitlines() if l.strip() and "unavailable" not in l.lower()]
-    print(f"Imitação de navegador: {'sim' if len(available) > 2 else 'NÃO'}")
     print("-" * 70)
 
     first_ok = None
@@ -75,7 +72,8 @@ def main():
 
     print("-" * 70)
     target = first_ok or URLS[0][1]
-    # Detalhes da primeira análise (imitação usada, desafio da página).
+    # Detalhes da primeira análise: imitação de navegador usada ("None" = sem
+    # imitação, como no Android) e desafio da página.
     code, out, err = run(ytdlp + ["-v", "--simulate", "--no-playlist", target])
     for line in err.splitlines():
         if any(k in line for k in ("Impersonat", "impersonat", "challenge", "ERROR", "WARNING", "Downloading webpage")):
