@@ -47,7 +47,7 @@
     <string name="analysis_private_title">Contenu privé</string>
     <string name="analysis_private_message">Ce contenu est privé. MOVA ne télécharge que du contenu public.</string>
     <string name="analysis_login_title">Connexion requise</string>
-    <string name="analysis_login_message">La plateforme ne montre ce contenu qu\'aux utilisateurs connectés (fréquent pour les Stories et certaines publications Instagram). Télécharger avec votre propre compte sera une option future.</string>
+    <string name="analysis_login_message">La plateforme ne montre ce contenu qu\'aux utilisateurs connectés (fréquent pour les Stories, les profils privés et les groupes fermés). Télécharger avec votre propre compte sera une option future.</string>
     <string name="analysis_drm_title">Protégé par DRM</string>
     <string name="analysis_drm_message">Ce contenu est protégé contre la copie (DRM). MOVA ne contourne pas ce type de protection.</string>
     <string name="analysis_geo_title">Indisponible dans votre région</string>

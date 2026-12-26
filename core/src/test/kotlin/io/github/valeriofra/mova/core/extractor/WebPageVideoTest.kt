@@ -39,6 +39,38 @@ class WebPageVideoTest {
     }
 
     @Test
+    fun facebookPrefersFullFileInHd() {
+        // Facebook: player em blob: (ignorado), pedaços DASH só de vídeo nos dados
+        // e o arquivo completo (com áudio) em SD e HD.
+        val result = WebPageVideo.parse(
+            evaluate(
+                """{"urls":[
+                  {"url":"https://video.xx.fbcdn.net/sd_n.mp4?oe=1","kind":"full-sd"},
+                  {"url":"https://video.xx.fbcdn.net/dash_video_only.mp4?bytestart=0","kind":"page"},
+                  {"url":"https://video.xx.fbcdn.net/hd_n.mp4?oe=1","kind":"full-hd"}
+                ],"title":"Vídeo do Facebook","page":"https://www.facebook.com/watch/?v=1"}""",
+            ),
+            fallbackTitle = "facebook.com",
+        )!!
+        assertEquals(true, result.fromPlayer)
+        assertEquals("https://video.xx.fbcdn.net/hd_n.mp4?oe=1", result.result.media.directUrl)
+    }
+
+    @Test
+    fun fullFileWinsOverPlayer() {
+        val result = WebPageVideo.parse(
+            evaluate(
+                """{"urls":[
+                  {"url":"https://cdn.exemplo/player.mp4","kind":"video"},
+                  {"url":"https://cdn.exemplo/completo_sd.mp4","kind":"full-sd"}
+                ],"title":"x"}""",
+            ),
+            fallbackTitle = "x",
+        )!!
+        assertEquals("https://cdn.exemplo/completo_sd.mp4", result.result.media.directUrl)
+    }
+
+    @Test
     fun nothingFoundReturnsNull() {
         assertNull(WebPageVideo.parse(evaluate("""{"urls":[],"title":"x"}"""), "x"))
         assertNull(WebPageVideo.parse("null", "x"))

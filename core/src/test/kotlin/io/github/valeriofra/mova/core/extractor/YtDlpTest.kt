@@ -170,4 +170,24 @@ class YtDlpTest {
             {"format_id":"opus","ext":"opus","video_ext":"none","audio_ext":"opus"}]}"""
         assertFalse((YtDlp.parse(music) as ExtractionResult.Single).media.hasVideo)
     }
+
+    @Test
+    fun errorSummaryDropsCommandLineAdvice() {
+        val facebook = "WARNING: algo\nERROR: [facebook] 1108555441974058: No video found. Check if this post is " +
+            "accessible in your browser without being logged-in. If it is not, then use --cookies-from-browser or " +
+            "--cookies for the authentication. Confirm you are on the latest version using  yt-dlp -U"
+        assertEquals("[facebook] 1108555441974058: No video found.", YtDlp.errorSummary(facebook))
+
+        val youtube = "ERROR: [youtube] abc: Sign in to confirm you're not a bot. Use --cookies-from-browser or " +
+            "--cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ  for how to pass cookies"
+        assertEquals("[youtube] abc: Sign in to confirm you're not a bot.", YtDlp.errorSummary(youtube))
+
+        val tiktok = "ERROR: [TikTok] 1: Unable to extract universal data for rehydration; please report this issue on  " +
+            "https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template"
+        assertEquals("[TikTok] 1: Unable to extract universal data for rehydration", YtDlp.errorSummary(tiktok))
+
+        assertEquals("Unsupported URL: https://exemplo.com/x", YtDlp.errorSummary("ERROR: Unsupported URL: https://exemplo.com/x"))
+        assertEquals("última linha", YtDlp.errorSummary("primeira\núltima linha\n"))
+        assertEquals(null, YtDlp.errorSummary(null))
+    }
 }

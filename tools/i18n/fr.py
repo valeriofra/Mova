@@ -24,7 +24,7 @@ S = {
 "analysis_private_title": "Contenu privé",
 "analysis_private_message": "Ce contenu est privé. MOVA ne télécharge que du contenu public.",
 "analysis_login_title": "Connexion requise",
-"analysis_login_message": "La plateforme ne montre ce contenu qu'aux utilisateurs connectés (fréquent pour les Stories et certaines publications Instagram). Télécharger avec votre propre compte sera une option future.",
+"analysis_login_message": "La plateforme ne montre ce contenu qu'aux utilisateurs connectés (fréquent pour les Stories, les profils privés et les groupes fermés). Télécharger avec votre propre compte sera une option future.",
 "analysis_drm_title": "Protégé par DRM",
 "analysis_drm_message": "Ce contenu est protégé contre la copie (DRM). MOVA ne contourne pas ce type de protection.",
 "analysis_geo_title": "Indisponible dans votre région",

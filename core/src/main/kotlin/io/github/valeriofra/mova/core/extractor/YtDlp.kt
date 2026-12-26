@@ -280,6 +280,32 @@ object YtDlp {
     // Erros
     // ------------------------------------------------------------------
 
+    /**
+     * A linha "ERROR: ..." do yt-dlp (ou a última linha com texto), sem as
+     * instruções em inglês que ele junta para quem usa a linha de comando
+     * (cookies, "yt-dlp -U", relatar o problema no GitHub).
+     */
+    fun errorSummary(output: String?): String? {
+        val lines = output?.lineSequence()?.map { it.trim() }?.filter { it.isNotEmpty() }?.toList().orEmpty()
+        val line = lines.lastOrNull { it.startsWith("ERROR") }?.removePrefix("ERROR:")?.trim()
+            ?: lines.lastOrNull()
+            ?: return null
+        val cut = CLI_ADVICE.mapNotNull { advice -> line.indexOf(advice, ignoreCase = true).takeIf { it > 0 } }.minOrNull()
+        return (if (cut != null) line.substring(0, cut) else line).trim().trimEnd(',', ';').trim()
+    }
+
+    private val CLI_ADVICE = listOf(
+        " Check if this post is accessible",
+        " Use --cookies",
+        " If you are using",
+        "; please report this issue",
+        " please report this issue",
+        " Confirm you are on the latest version",
+        " See  https://github.com/yt-dlp",
+        " See https://github.com/yt-dlp",
+        " Also see",
+    )
+
     /** Classifica a mensagem de erro do yt-dlp em um motivo compreensível. */
     fun classifyError(message: String?): ExtractionFailure {
         val m = message?.lowercase() ?: return ExtractionFailure.UNKNOWN

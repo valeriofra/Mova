@@ -20,7 +20,7 @@ on:
       - "docs/**"
       - "tools/diag/**"
       - ".github/workflows/desktop.yml"
-      - ".github/workflows/diagnostico.yml"
+      - ".github/workflows/diagnostico*.yml"
   pull_request:
   workflow_dispatch:
 

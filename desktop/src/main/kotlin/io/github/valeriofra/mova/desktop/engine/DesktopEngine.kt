@@ -234,11 +234,8 @@ class DesktopEngine(
                 }
                 ?.maxByOrNull { it.length() }
 
-        /** A linha "ERROR: ..." do yt-dlp (ou a última linha com texto). */
-        fun errorLine(output: String?): String? =
-            output?.lineSequence()?.map { it.trim() }?.lastOrNull { it.startsWith("ERROR") }
-                ?.removePrefix("ERROR:")?.trim()
-                ?: output?.lineSequence()?.lastOrNull { it.isNotBlank() }?.trim()
+        /** A linha "ERROR: ..." do yt-dlp (ou a última linha com texto), sem as dicas de linha de comando. */
+        fun errorLine(output: String?): String? = YtDlp.errorSummary(output)
 
         /** Procura um executável no PATH. */
         fun findOnPath(name: String?, path: String? = System.getenv("PATH")): File? {

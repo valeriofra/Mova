@@ -12,6 +12,10 @@ import kotlinx.serialization.json.contentOrNull
  * página carrega — o player (<video>), as etiquetas de compartilhamento
  * (og:video) e endereços de vídeo nos dados da página. Vídeos protegidos
  * (blob:/DRM) são ignorados.
+ *
+ * Facebook: o player usa blob: (pedaços separados de vídeo e de áudio), mas os
+ * dados da página trazem o arquivo completo, com áudio, em HD e SD
+ * (browser_native_hd_url, progressive_url...). Esses têm prioridade.
  */
 object WebPageVideo {
 
@@ -36,6 +40,19 @@ object WebPageVideo {
           });
           var html = document.documentElement.innerHTML
             .replace(/\\u002F/gi, '/').replace(/\\u0026/gi, '&').replace(/\\\//g, '/');
+          // Arquivo completo (vídeo + áudio) nos dados da página do Facebook.
+          [['browser_native_hd_url','hd'],['playable_url_quality_hd','hd'],
+           ['browser_native_sd_url','sd'],['playable_url','sd']].forEach(function(k){
+            var rk = new RegExp('"' + k[0] + '":"(https?:[^"]+)"', 'g'), mk, ck = 0;
+            while ((mk = rk.exec(html)) && ck < 5) { add(mk[1].replace(/&amp;/g, '&'), 'full-' + k[1]); ck++; }
+          });
+          var rp = /"progressive_url":"(https?:[^"]+)"/g, mp, cp = 0;
+          while ((mp = rp.exec(html)) && cp < 10) {
+            // A qualidade vem logo depois ("metadata":{"quality":"HD"}), antes do próximo item.
+            var tail = html.substr(rp.lastIndex, 300), next = tail.indexOf('progressive_url');
+            if (next >= 0) tail = tail.substr(0, next);
+            add(mp[1].replace(/&amp;/g, '&'), /"quality":"HD"/i.test(tail) ? 'full-hd' : 'full-sd'); cp++;
+          }
           var re = /https?:\/\/[^"'\s<>\\]+?\.(?:mp4|m4v|webm|mov|m3u8)(?:\?[^"'\s<>\\]*)?/gi;
           var m, n = 0;
           while ((m = re.exec(html)) && n < 50) { add(m[0].replace(/&amp;/g, '&'), 'page'); n++; }
@@ -50,7 +67,10 @@ object WebPageVideo {
         })()
     """.trimIndent()
 
-    /** Vídeo encontrado; [fromPlayer] indica que veio do player ou do og:video (mais confiável). */
+    /**
+     * Vídeo encontrado; [fromPlayer] indica que veio do player, do og:video ou do
+     * arquivo completo indicado pela própria página (confiável: termina a busca).
+     */
     data class Found(val result: ExtractionResult.Single, val fromPlayer: Boolean)
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
@@ -102,9 +122,11 @@ object WebPageVideo {
         return Found(single, fromPlayer = bestKind != "page")
     }
 
-    /** Menor é melhor: player > og:video > dados da página; arquivo direto > HLS. */
+    /** Menor é melhor: arquivo completo (HD > SD) > player > og:video > dados da página; arquivo direto > HLS. */
     private fun rank(url: String, kind: String): Int {
         val source = when (kind) {
+            "full-hd" -> -20
+            "full-sd" -> -15
             "video" -> 0
             "meta" -> 10
             else -> 20

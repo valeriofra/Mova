@@ -275,10 +275,7 @@ class YtDlpEngine(private val context: Context) : MediaExtractor {
             }
         }
 
-    private fun errorLine(message: String?): String? =
-        message?.lineSequence()?.map { it.trim() }?.lastOrNull { it.startsWith("ERROR") }
-            ?.removePrefix("ERROR:")?.trim()
-            ?: message?.lineSequence()?.lastOrNull { it.isNotBlank() }?.trim()
+    private fun errorLine(message: String?): String? = YtDlp.errorSummary(message)
 
     private companion object {
         const val TAG = "MovaYtDlp"

@@ -10,7 +10,7 @@ on:
   push:
     paths:
       - ".github/workflows/diagnostico.yml"
-      - "tools/diag/**"
+      - "tools/diag/tiktok_diag.py"
 
 permissions:
   contents: read

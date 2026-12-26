@@ -1,0 +1,43 @@
+name: Diagnóstico (Facebook)
+
+# Testa o Facebook como o app Android faz: yt-dlp sem imitação de navegador e,
+# como alternativa, a página aberta num navegador de verdade (Chromium) com o
+# mesmo script do app (WebPageVideo.SCRIPT), nas versões de computador e de
+# celular. Também confere se o arquivo achado baixa sem login.
+# O resultado aparece no resumo da execução.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/diagnostico-facebook.yml"
+      - "tools/diag/facebook_diag.py"
+      - "core/src/main/kotlin/io/github/valeriofra/mova/core/extractor/WebPageVideo.kt"
+
+permissions:
+  contents: read
+
+jobs:
+  facebook:
+    name: Facebook
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: yt-dlp nightly e Chromium
+        run: |
+          python -m pip install --pre yt-dlp playwright
+          python -m playwright install --with-deps chromium
+          # Mecanismo do computador: yt-dlp com curl_cffi (imitação de navegador), em separado.
+          python -m venv pc
+          pc/bin/python -m pip install --pre "yt-dlp[default,curl-cffi]"
+      - name: Diagnóstico
+        env:
+          PYTHONUTF8: "1"
+          PY_PC: pc/bin/python
+        run: |
+          python tools/diag/facebook_diag.py | tee diag.txt
+          { echo '```'; cat diag.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
