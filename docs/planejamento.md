@@ -1188,3 +1188,36 @@ Com isso, o app verifica 1x por dia, avisa "Versão nova disponível",
 baixa o instalador, confere o SHA-256 e o executa (no Windows, o
 instalador fecha o MOVA, instala por cima e reabre). No Flatpak, a
 atualização é pelo próprio Flatpak (repositório remoto).
+
+## 42. Facebook e TikTok: diagnóstico e alternativa pela página (Android 0.3.2)
+
+**TikTok (dez/2026):** testado no CI com o yt-dlp atual nos três
+mecanismos (Android, Windows, Linux): vídeos públicos analisam e baixam
+normalmente. Não funcionam: publicações de **fotos** (carrossel com música,
+link `/photo/`; o yt-dlp não suporta) e posts bloqueados para a região.
+Workflow "Diagnóstico (TikTok)" para repetir o teste.
+
+**Facebook:** um testador recebeu "Exige login" num vídeo público (yt-dlp:
+"No video found"). No CI, o mesmo vídeo funcionou no yt-dlp: a resposta do
+Facebook varia conforme a rede/aparelho. Solução no Android: quando o
+yt-dlp falha (sem acesso, desconhecido ou "exige login"), o app abre a
+página pública no navegador invisível, **na versão de computador**, e pega
+o arquivo completo (vídeo + áudio) indicado nos dados da página
+(`browser_native_hd_url`, `progressive_url`...), em HD quando houver.
+
+Resultado do "Diagnóstico (Facebook)" (Chromium real, mesmo script do app):
+
+  Vídeo                  yt-dlp   Página (computador)   Página (celular)
+  ---------------------- -------- --------------------- ----------------------
+  Testador (watch/reel)  ✅       ✅ HD 7,5 MB          ✅ só SD
+  CNN                    ✅       ✅ HD 12 MB           ❌ link recusado (403)
+  ESL                    ✅       ✅ HD                 ✅ só SD
+  Só para registrados    ❌       ❌ (pede login)       ❌ (pede login)
+
+Os arquivos achados baixam sem login (sem cookies). Também: a mensagem
+técnica do yt-dlp perdeu as dicas em inglês de linha de comando, e o texto
+de "Exige login" não cita mais o Instagram.
+
+No computador (Windows/Linux) não há navegador invisível; se o problema
+aparecer lá, a alternativa é repetir com o yt-dlp imitando o Chrome
+(`--impersonate chrome`, já incluído no executável do yt-dlp).
