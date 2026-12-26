@@ -56,7 +56,7 @@ O APK de release só é gerado quando estes segredos existem em
 | `MOVA_KEY_PASSWORD` | senha da chave (a mesma do keystore) |
 
 O workflow confere a impressão digital do certificado
-(`SHA-256 663cc93b…9e84`) e **falha** se o APK sair assinado com outra chave.
+(`SHA-256 033dabb7…349d`) e **falha** se o APK sair assinado com outra chave.
 Assim, nunca é publicada uma versão que não instala por cima.
 
 > ⚠️ **Guarde o `mova-release.jks` e as senhas em local seguro** (gerenciador de

@@ -35,7 +35,7 @@ env:
   # Impressão digital (SHA-256) do certificado oficial do MOVA. Se um APK sair
   # assinado com outra chave, o workflow falha — assim nunca é publicada uma
   # versão que não instala por cima.
-  MOVA_CERT_SHA256: 663cc93bd3c8aa45e4a08ba2b73517e27983e6372e0a85dbdc5f0713b0739e84
+  MOVA_CERT_SHA256: 033dabb70accc8607b6ff218b0093b2ff831493ca4c1a6f1eb22e16757d2349d
 
 jobs:
   build:

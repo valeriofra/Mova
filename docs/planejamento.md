@@ -994,7 +994,7 @@ instalado direto.
 **Ação:** antes de distribuir a terceiros, fazer a verificação de
 desenvolvedor no Android Developer Console e registrar o pacote
 `io.github.valeriofra.mova` com a chave de assinatura atual (SHA-256
-`663cc93b...0739e84`). A verificação não depende de publicar na Play.
+`033dabb7...7d2349d`; a anterior se perdeu em dez/2026, ver seção 43). A verificação não depende de publicar na Play.
 
 ## 31. Próximos passos (atualizado)
 
@@ -1221,3 +1221,23 @@ de "Exige login" não cita mais o Instagram.
 No computador (Windows/Linux) não há navegador invisível; se o problema
 aparecer lá, a alternativa é repetir com o yt-dlp imitando o Chrome
 (`--impersonate chrome`, já incluído no executável do yt-dlp).
+
+## 43. Nova assinatura do app Android (dez/2026)
+
+A chave original (`663cc93b...0739e84`) ficava só numa pasta temporária do
+servidor de desenvolvimento, que foi substituído; ela nunca tinha sido
+cadastrada nos segredos do GitHub. Foi criada uma chave nova:
+
+-   SHA-256 `033dabb70accc8607b6ff218b0093b2ff831493ca4c1a6f1eb22e16757d2349d`
+-   RSA 4096, validade de 100 anos, alias `mova`.
+-   Cópia de segurança entregue ao dono (`mova-release.jks` + arquivo com os
+    4 segredos), para guardar fora do GitHub (Drive, pen drive).
+-   Cadastrada nos segredos do GitHub (`MOVA_KEYSTORE_BASE64`,
+    `MOVA_KEYSTORE_PASSWORD`, `MOVA_KEY_ALIAS`, `MOVA_KEY_PASSWORD`): o CI
+    assina e publica cada versão sozinho e recusa outra chave
+    (`MOVA_CERT_SHA256` no workflow).
+
+Consequência: quem tem a versão antiga (0.3.1 ou anterior) precisa
+**desinstalar uma vez** antes de instalar a 0.3.2; os vídeos já salvos no
+aparelho continuam lá (só a fila e o histórico do app são apagados). Daí em
+diante as versões instalam por cima.
